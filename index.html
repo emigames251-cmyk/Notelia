@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOTELIA — Espace scolaire</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f5fa;
+      color: #263247;
+    }
+
+    .login {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 8px 35px #182b4915;
+    }
+
+    .logo {
+      color: #2874cf;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #8290a5;
+      margin-bottom: 28px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border: 1px solid #dce2eb;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #2874cf;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    button:hover {
+      background: #1d5eae;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 240px;
+      background: #fff;
+      padding: 25px 15px;
+      border-right: 1px solid #e6eaf0;
+    }
+
+    aside .logo {
+      font-size: 26px;
+      padding: 0 10px 25px;
+    }
+
+    nav button {
+      text-align: left;
+      background: transparent;
+      color: #59677b;
+      margin: 4px 0;
+    }
+
+    nav button:hover,
+    nav button.active {
+      background: #eaf2fc;
+      color: #2874cf;
+    }
+
+    main {
+      flex: 1;
+      padding: 35px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 15px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 13px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 15px #182b4908;
+    }
+
+    .panel h3 {
+      margin-bottom: 12px;
+    }
+
+    .muted {
+      color: #8290a5;
+    }
+
+    .item {
+      padding: 15px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .item:last-child {
+      border: 0;
+    }
+
+    .danger {
+      background: #e9edf3;
+      color: #59677b;
+    }
+
+    @media(max-width:700px) {
+      .app {
+        flex-direction: column;
+      }
+
+      aside {
+        width: 100%;
+      }
+
+      nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+      }
+
+      main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<section class="login" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">NOTELIA</div>
+    <p class="subtitle">Votre espace scolaire, autrement.</p>
+
+    <input id="username" placeholder="Nom d'utilisateur">
+    <input id="password" type="password" placeholder="Mot de passe">
+    <input id="invite" placeholder="Code d'invitation">
+
+    <button onclick="register()">Créer un compte</button>
+    <button class="danger" onclick="login()">Se connecter</button>
+    <p id="message" class="muted" style="margin-top:15px"></p>
+  </div>
+</section>
+
+<section class="app hidden" id="app">
+  <aside>
+    <div class="logo">NOTELIA</div>
+    <nav>
+      <button onclick="showPage('home',this)" class="active">Accueil</button>
+      <button onclick="showPage('homework',this)">Devoirs</button>
+      <button onclick="showPage('news',this)">Informations</button>
+      <button onclick="showPage('polls',this)">Sondages</button>
+      <button onclick="showPage('class',this)">Ma classe</button>
+      <button onclick="showPage('settings',this)">Paramètres</button>
+      <button class="danger" onclick="logout()">Déconnexion</button>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Accueil</h1>
+        <p class="muted" id="welcome">Bienvenue sur NOTELIA.</p>
+      </div>
+    </div>
+
+    <div id="pageContent"></div>
+  </main>
+</section>
+
+<script>
+  const INVITATION_CODE = "NOTELIA2026";
+  let currentUser = null;
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem("notelia_users") || "{}");
+  }
+
+  function register() {
+    const name = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    const invite = document.getElementById("invite").value.trim();
+
+    if (!name || !pass || !invite) {
+      return message("Veuillez remplir tous les champs.");
+    }
+
+    if (invite !== INVITATION_CODE) {
+      return message("Code d'invitation invalide.");
+    }
+
+    const users = getUsers();
+
+    if (users[name]) {
+      return message("Ce nom d'utilisateur existe déjà.");
+    }
+
+    users[name] = { password: pass };
+    localStorage.setItem("notelia_users", JSON.stringify(users));
+
+    message("Compte créé ! Vous pouvez vous connecter.");
+  }
+
+  function login() {
+    const name = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    const users = getUsers();
+
+    if (!users[name] || users[name].password !== pass) {
+      return message("Identifiants incorrects.");
+    }
+
+    currentUser = name;
+    sessionStorage.setItem("notelia_session", name);
+    openApp();
+  }
+
+  function message(text) {
+    document.getElementById("message").textContent = text;
+  }
+
+  function openApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    document.getElementById("welcome").textContent =
+      "Bienvenue, " + currentUser + ".";
+    showPage("home");
+  }
+
+  function logout() {
+    currentUser = null;
+    sessionStorage.removeItem("notelia_session");
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+
+  function showPage(page, button) {
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.remove("active")
+    );
+    if (button) button.classList.add("active");
+
+    const titles = {
+      home: "Accueil",
+      homework: "Devoirs",
+      news: "Informations",
+      polls: "Sondages",
+      class: "Ma classe",
+      settings: "Paramètres"
+    };
+
+    document.getElementById("pageTitle").textContent = titles[page];
+
+    const content = {
+      home: `
+        <div class="panel">
+          <h3>Bienvenue sur NOTELIA</h3>
+          <p class="muted">Votre espace scolaire personnel.</p>
+        </div>
+        <div class="panel">
+          <h3>Votre tableau de bord</h3>
+          <p>Retrouvez ici les dernières informations de votre établissement fictif.</p>
+        </div>
+      `,
+      homework: `
+        <div class="panel">
+          <h3>Mes devoirs</h3>
+          <div id="homeworkList"></div>
+          <input id="homeworkInput" placeholder="Nouveau devoir">
+          <button onclick="addItem('homework')">Ajouter un devoir</button>
+        </div>
+      `,
+      news: `
+        <div class="panel">
+          <h3>Informations</h3>
+          <div id="newsList"></div>
+          <input id="newsInput" placeholder="Nouvelle information">
+          <button onclick="addItem('news')">Publier</button>
+        </div>
+      `,
+      polls: `
+        <div class="panel">
+          <h3>Sondages</h3>
+          <div id="pollsList"></div>
+          <input id="pollsInput" placeholder="Question du sondage">
+          <button onclick="addItem('polls')">Créer un sondage</button>
+        </div>
+      `,
+      class: `
+        <div class="panel">
+          <h3>Ma classe</h3>
+          <p>Votre espace de classe sera bientôt disponible.</p>
+        </div>
+      `,
+      settings: `
+        <div class="panel">
+          <h3>Paramètres</h3>
+          <p>Connecté en tant que : <b>${escapeHTML(currentUser)}</b></p>
+          <p class="muted">Version prototype NOTELIA.</p>
+        </div>
+      `
+    };
+
+    document.getElementById("pageContent").innerHTML = content[page];
+    if (["homework","news","polls"].includes(page)) renderItems(page);
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    })[char]);
+  }
+
+  function storageKey(type) {
+    return "notelia_" + type + "_" + currentUser;
+  }
+
+  function renderItems(type) {
+    const items = JSON.parse(localStorage.getItem(storageKey(type)) || "[]");
+    document.getElementById(type + "List").innerHTML =
+      items.map(item => `<div class="item">${escapeHTML(item)}</div>`).join("")
+      || '<p class="muted">Aucun élément pour le moment.</p>';
+  }
+
+  function addItem(type) {
+    const input = document.getElementById(type + "Input");
+    const value = input.value.trim();
+
+    if (!value) return;
+
+    const items = JSON.parse(localStorage.getItem(storageKey(type)) || "[]");
+    items.push(value);
+    localStorage.setItem(storageKey(type), JSON.stringify(items));
+
+    renderItems(type);
+  }
+
+  const savedSession = sessionStorage.getItem("notelia_session");
+  if (savedSession && getUsers()[savedSession]) {
+    currentUser = savedSession;
+    openApp();
+  }
+</script>
+
+</body>
+</html>
