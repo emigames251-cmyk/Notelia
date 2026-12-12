@@ -2,392 +2,304 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOTELIA — Espace scolaire</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      background: #f3f5fa;
-      color: #263247;
-    }
-
-    .login {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      background: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 35px;
-      border-radius: 16px;
-      box-shadow: 0 8px 35px #182b4915;
-    }
-
-    .logo {
-      color: #2874cf;
-      font-size: 32px;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      color: #8290a5;
-      margin-bottom: 28px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border: 1px solid #dce2eb;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-
-    button {
-      background: #2874cf;
-      color: white;
-      border: none;
-      padding: 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 15px;
-      width: 100%;
-      margin-top: 12px;
-    }
-
-    button:hover {
-      background: #1d5eae;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .app {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    aside {
-      width: 240px;
-      background: #fff;
-      padding: 25px 15px;
-      border-right: 1px solid #e6eaf0;
-    }
-
-    aside .logo {
-      font-size: 26px;
-      padding: 0 10px 25px;
-    }
-
-    nav button {
-      text-align: left;
-      background: transparent;
-      color: #59677b;
-      margin: 4px 0;
-    }
-
-    nav button:hover,
-    nav button.active {
-      background: #eaf2fc;
-      color: #2874cf;
-    }
-
-    main {
-      flex: 1;
-      padding: 35px;
-      min-width: 0;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
-      gap: 15px;
-    }
-
-    .panel {
-      background: white;
-      border-radius: 13px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 3px 15px #182b4908;
-    }
-
-    .panel h3 {
-      margin-bottom: 12px;
-    }
-
-    .muted {
-      color: #8290a5;
-    }
-
-    .item {
-      padding: 15px 0;
-      border-bottom: 1px solid #edf0f5;
-    }
-
-    .item:last-child {
-      border: 0;
-    }
-
-    .danger {
-      background: #e9edf3;
-      color: #59677b;
-    }
-
-    @media(max-width:700px) {
-      .app {
-        flex-direction: column;
-      }
-
-      aside {
-        width: 100%;
-      }
-
-      nav {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 5px;
-      }
-
-      main {
-        padding: 20px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOTELIA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#20283b}
+header{background:#242d49;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;letter-spacing:2px}
+main{max-width:950px;margin:35px auto;padding:0 18px}
+.panel{background:white;padding:25px;border-radius:15px;margin-bottom:20px;box-shadow:0 5px 20px #18213b12}
+input,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #d5dbea;border-radius:8px;font-size:15px}
+button{border:0;background:#536be5;color:white;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{background:#4055c7}
+.secondary{background:#e9edff;color:#3448ae}
+.hidden{display:none}
+.muted{color:#778099;font-size:14px}
+.message{padding:12px;border-radius:8px;background:#edf0ff;margin:12px 0;white-space:pre-wrap}
+.class-card{border:1px solid #e0e5f0;padding:17px;border-radius:10px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+h2{margin-top:0}
+</style>
 </head>
 <body>
+<header>
+<h1>NOTELIA</h1>
+<button id="logout" class="hidden">Déconnexion</button>
+</header>
 
-<section class="login" id="loginScreen">
-  <div class="login-card">
-    <div class="logo">NOTELIA</div>
-    <p class="subtitle">Votre espace scolaire, autrement.</p>
-
-    <input id="username" placeholder="Nom d'utilisateur">
-    <input id="password" type="password" placeholder="Mot de passe">
-    <input id="invite" placeholder="Code d'invitation">
-
-    <button onclick="register()">Créer un compte</button>
-    <button class="danger" onclick="login()">Se connecter</button>
-    <p id="message" class="muted" style="margin-top:15px"></p>
-  </div>
+<main>
+<section id="auth">
+<div class="panel">
+<h2>Bienvenue sur NOTELIA</h2>
+<p class="muted">Votre espace scolaire indépendant.</p>
+<div class="row">
+<button id="showLogin">Connexion</button>
+<button id="showSignup" class="secondary">Créer un compte</button>
+</div>
+<div id="loginForm">
+<h3>Connexion</h3>
+<label>Adresse e-mail</label>
+<input id="loginEmail" type="email" placeholder="vous@exemple.fr">
+<label>Mot de passe</label>
+<input id="loginPassword" type="password" placeholder="Mot de passe">
+<button id="loginBtn">Se connecter</button>
+</div>
+<div id="signupForm" class="hidden">
+<h3>Créer un compte</h3>
+<label>Pseudo</label>
+<input id="signupUsername" maxlength="24" placeholder="Votre pseudo">
+<label>Adresse e-mail</label>
+<input id="signupEmail" type="email" placeholder="vous@exemple.fr">
+<label>Mot de passe (8 caractères minimum)</label>
+<input id="signupPassword" type="password" minlength="8" placeholder="Mot de passe">
+<button id="signupBtn">Créer mon compte</button>
+</div>
+<div id="authMessage" class="message hidden"></div>
+</div>
 </section>
 
-<section class="app hidden" id="app">
-  <aside>
-    <div class="logo">NOTELIA</div>
-    <nav>
-      <button onclick="showPage('home',this)" class="active">Accueil</button>
-      <button onclick="showPage('homework',this)">Devoirs</button>
-      <button onclick="showPage('news',this)">Informations</button>
-      <button onclick="showPage('polls',this)">Sondages</button>
-      <button onclick="showPage('class',this)">Ma classe</button>
-      <button onclick="showPage('settings',this)">Paramètres</button>
-      <button class="danger" onclick="logout()">Déconnexion</button>
-    </nav>
-  </aside>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Tableau de bord</h2>
+<p>Bienvenue, <strong id="usernameDisplay"></strong>.</p>
+<p class="muted">Gérez vos classes et retrouvez vos espaces scolaires.</p>
+</div>
 
-  <main>
-    <div class="topbar">
-      <div>
-        <h1 id="pageTitle">Accueil</h1>
-        <p class="muted" id="welcome">Bienvenue sur NOTELIA.</p>
-      </div>
-    </div>
+<div class="panel">
+<h2>Créer une classe</h2>
+<label>Nom de la classe</label>
+<input id="className" placeholder="Exemple : 4e A">
+<label>Niveau</label>
+<select id="classLevel">
+<option>6e</option><option>5e</option><option>4e</option><option>3e</option>
+<option>2nde</option><option>1ère</option><option>Terminale</option>
+<option>Autre</option>
+</select>
+<button id="createClass">Créer la classe</button>
+</div>
 
-    <div id="pageContent"></div>
-  </main>
+<div class="panel">
+<h2>Rejoindre une classe</h2>
+<label>Code d'invitation</label>
+<input id="inviteCode" placeholder="Collez votre code ici">
+<button id="joinClass">Rejoindre</button>
+</div>
+
+<div class="panel">
+<h2>Mes classes</h2>
+<div id="classesList"><p class="muted">Chargement...</p></div>
+</div>
 </section>
+
+<div id="globalMessage" class="message hidden"></div>
+</main>
 
 <script>
-  const INVITATION_CODE = "NOTELIA2026";
-  let currentUser = null;
+// REMPLACEZ CES DEUX VALEURS PAR VOS INFORMATIONS SUPABASE
+const SUPABASE_URL = "VOTRE_SUPABASE_URL";
+const SUPABASE_KEY = "VOTRE_CLE_PUBLISHABLE";
 
-  function getUsers() {
-    return JSON.parse(localStorage.getItem("notelia_users") || "{}");
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function message(id,text){
+  const el=$(id);
+  el.textContent=text;
+  el.classList.remove("hidden");
+}
+function clearMessage(id){
+  $(id).textContent="";
+  $(id).classList.add("hidden");
+}
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+$("showLogin").onclick=()=>{
+  $("loginForm").classList.remove("hidden");
+  $("signupForm").classList.add("hidden");
+  clearMessage("authMessage");
+};
+$("showSignup").onclick=()=>{
+  $("signupForm").classList.remove("hidden");
+  $("loginForm").classList.add("hidden");
+  clearMessage("authMessage");
+};
+
+$("signupBtn").onclick=async()=>{
+  clearMessage("authMessage");
+  const username=$("signupUsername").value.trim();
+  const email=$("signupEmail").value.trim();
+  const password=$("signupPassword").value;
+
+  if(!username||!email||password.length<8){
+    return message("authMessage","Remplissez tous les champs. Le mot de passe doit contenir au moins 8 caractères.");
   }
 
-  function register() {
-    const name = document.getElementById("username").value.trim();
-    const pass = document.getElementById("password").value;
-    const invite = document.getElementById("invite").value.trim();
+  const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{username}}
+  });
 
-    if (!name || !pass || !invite) {
-      return message("Veuillez remplir tous les champs.");
-    }
+  if(error)return message("authMessage",error.message);
 
-    if (invite !== INVITATION_CODE) {
-      return message("Code d'invitation invalide.");
-    }
+  if(data.session){
+    await showDashboard(data.session.user);
+  }else{
+    message("authMessage","Compte créé. Vérifiez votre boîte e-mail pour confirmer votre inscription, puis connectez-vous.");
+  }
+};
 
-    const users = getUsers();
+$("loginBtn").onclick=async()=>{
+  clearMessage("authMessage");
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("loginEmail").value.trim(),
+    password:$("loginPassword").value
+  });
+  if(error)return message("authMessage",error.message);
+  await showDashboard(data.user);
+};
 
-    if (users[name]) {
-      return message("Ce nom d'utilisateur existe déjà.");
-    }
+$("logout").onclick=async()=>{
+  await db.auth.signOut();
+  currentUser=null;
+  $("dashboard").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+  $("logout").classList.add("hidden");
+};
 
-    users[name] = { password: pass };
-    localStorage.setItem("notelia_users", JSON.stringify(users));
+async function showDashboard(user){
+  currentUser=user;
+  $("auth").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
 
-    message("Compte créé ! Vous pouvez vous connecter.");
+  const {data:profile}=await db.from("profiles")
+    .select("username").eq("id",user.id).maybeSingle();
+
+  $("usernameDisplay").textContent=profile?.username || user.email;
+  await loadClasses();
+}
+
+async function loadClasses(){
+  const {data,error}=await db.from("class_members")
+    .select("role,classes(id,name,level,invite_code,created_by)")
+    .eq("user_id",currentUser.id);
+
+  if(error){
+    $("classesList").textContent="Erreur : "+error.message;
+    return;
   }
 
-  function login() {
-    const name = document.getElementById("username").value.trim();
-    const pass = document.getElementById("password").value;
-    const users = getUsers();
+  const list=$("classesList");
+  list.replaceChildren();
 
-    if (!users[name] || users[name].password !== pass) {
-      return message("Identifiants incorrects.");
-    }
-
-    currentUser = name;
-    sessionStorage.setItem("notelia_session", name);
-    openApp();
+  if(!data || data.length===0){
+    list.textContent="Vous ne faites partie d'aucune classe pour le moment.";
+    return;
   }
 
-  function message(text) {
-    document.getElementById("message").textContent = text;
+  for(const item of data){
+    const c=item.classes;
+    if(!c)continue;
+
+    const card=document.createElement("div");
+    card.className="class-card";
+
+    const title=document.createElement("h3");
+    title.textContent=c.name+" — "+c.level;
+    const role=document.createElement("p");
+    role.textContent=item.role==="admin"?"Administrateur":"Membre";
+    const code=document.createElement("p");
+    code.textContent=item.role==="admin"?"Code d'invitation : "+c.invite_code:"Vous avez rejoint cette classe.";
+
+    const membersBtn=document.createElement("button");
+    membersBtn.className="secondary";
+    membersBtn.textContent="Voir les membres";
+    membersBtn.onclick=()=>loadMembers(c.id,card);
+
+    card.append(title,role,code,membersBtn);
+    list.append(card);
   }
+}
 
-  function openApp() {
-    document.getElementById("loginScreen").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
-    document.getElementById("welcome").textContent =
-      "Bienvenue, " + currentUser + ".";
-    showPage("home");
+async function loadMembers(classId,card){
+  const {data:members,error}=await db.from("class_members")
+    .select("user_id,role").eq("class_id",classId);
+
+  if(error)return alert(error.message);
+
+  const ids=(members||[]).map(m=>m.user_id);
+  const {data:profiles, error:profileError}=await db.from("profiles")
+    .select("id,username").in("id",ids);
+
+  if(profileError)return alert(profileError.message);
+
+  const names=new Map((profiles||[]).map(p=>[p.id,p.username]));
+  const area=document.createElement("div");
+  area.className="message";
+  area.textContent=(members||[]).map(m=>
+    (names.get(m.user_id)||"Utilisateur")+" — "+(m.role==="admin"?"Administrateur":"Membre")
+  ).join("\n") || "Aucun membre.";
+
+  const old=card.querySelector(".member-list");
+  if(old)old.remove();
+  area.classList.add("member-list");
+  card.append(area);
+}
+
+$("createClass").onclick=async()=>{
+  const name=$("className").value.trim();
+  const level=$("classLevel").value;
+  if(!name)return message("globalMessage","Indiquez un nom de classe.");
+
+  const {error}=await db.from("classes").insert({
+    name,level,created_by:currentUser.id
+  });
+
+  if(error)return message("globalMessage",error.message);
+
+  $("className").value="";
+  clearMessage("globalMessage");
+  await loadClasses();
+  message("globalMessage","Classe créée avec succès.");
+};
+
+$("joinClass").onclick=async()=>{
+  const code=$("inviteCode").value.trim().toUpperCase();
+  if(!code)return message("globalMessage","Entrez un code d'invitation.");
+
+  const {error}=await db.rpc("join_class",{p_code:code});
+  if(error)return message("globalMessage",error.message);
+
+  $("inviteCode").value="";
+  await loadClasses();
+  message("globalMessage","Vous avez rejoint la classe.");
+};
+
+async function init(){
+  const {data}=await db.auth.getSession();
+  if(data.session)await showDashboard(data.session.user);
+}
+init();
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    currentUser=null;
+    $("dashboard").classList.add("hidden");
+    $("auth").classList.remove("hidden");
+    $("logout").classList.add("hidden");
   }
-
-  function logout() {
-    currentUser = null;
-    sessionStorage.removeItem("notelia_session");
-    document.getElementById("app").classList.add("hidden");
-    document.getElementById("loginScreen").classList.remove("hidden");
-  }
-
-  function showPage(page, button) {
-    document.querySelectorAll("nav button").forEach(b =>
-      b.classList.remove("active")
-    );
-    if (button) button.classList.add("active");
-
-    const titles = {
-      home: "Accueil",
-      homework: "Devoirs",
-      news: "Informations",
-      polls: "Sondages",
-      class: "Ma classe",
-      settings: "Paramètres"
-    };
-
-    document.getElementById("pageTitle").textContent = titles[page];
-
-    const content = {
-      home: `
-        <div class="panel">
-          <h3>Bienvenue sur NOTELIA</h3>
-          <p class="muted">Votre espace scolaire personnel.</p>
-        </div>
-        <div class="panel">
-          <h3>Votre tableau de bord</h3>
-          <p>Retrouvez ici les dernières informations de votre établissement fictif.</p>
-        </div>
-      `,
-      homework: `
-        <div class="panel">
-          <h3>Mes devoirs</h3>
-          <div id="homeworkList"></div>
-          <input id="homeworkInput" placeholder="Nouveau devoir">
-          <button onclick="addItem('homework')">Ajouter un devoir</button>
-        </div>
-      `,
-      news: `
-        <div class="panel">
-          <h3>Informations</h3>
-          <div id="newsList"></div>
-          <input id="newsInput" placeholder="Nouvelle information">
-          <button onclick="addItem('news')">Publier</button>
-        </div>
-      `,
-      polls: `
-        <div class="panel">
-          <h3>Sondages</h3>
-          <div id="pollsList"></div>
-          <input id="pollsInput" placeholder="Question du sondage">
-          <button onclick="addItem('polls')">Créer un sondage</button>
-        </div>
-      `,
-      class: `
-        <div class="panel">
-          <h3>Ma classe</h3>
-          <p>Votre espace de classe sera bientôt disponible.</p>
-        </div>
-      `,
-      settings: `
-        <div class="panel">
-          <h3>Paramètres</h3>
-          <p>Connecté en tant que : <b>${escapeHTML(currentUser)}</b></p>
-          <p class="muted">Version prototype NOTELIA.</p>
-        </div>
-      `
-    };
-
-    document.getElementById("pageContent").innerHTML = content[page];
-    if (["homework","news","polls"].includes(page)) renderItems(page);
-  }
-
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;",
-      '"':"&quot;", "'":"&#39;"
-    })[char]);
-  }
-
-  function storageKey(type) {
-    return "notelia_" + type + "_" + currentUser;
-  }
-
-  function renderItems(type) {
-    const items = JSON.parse(localStorage.getItem(storageKey(type)) || "[]");
-    document.getElementById(type + "List").innerHTML =
-      items.map(item => `<div class="item">${escapeHTML(item)}</div>`).join("")
-      || '<p class="muted">Aucun élément pour le moment.</p>';
-  }
-
-  function addItem(type) {
-    const input = document.getElementById(type + "Input");
-    const value = input.value.trim();
-
-    if (!value) return;
-
-    const items = JSON.parse(localStorage.getItem(storageKey(type)) || "[]");
-    items.push(value);
-    localStorage.setItem(storageKey(type), JSON.stringify(items));
-
-    renderItems(type);
-  }
-
-  const savedSession = sessionStorage.getItem("notelia_session");
-  if (savedSession && getUsers()[savedSession]) {
-    currentUser = savedSession;
-    openApp();
-  }
+});
 </script>
-
 </body>
 </html>
